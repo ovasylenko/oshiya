@@ -6,9 +6,13 @@ import {ZKProver} from '../src/zk-prover';
 import inputs from './data/busTreeScenario_32_steps.proofInput.json';
 
 describe('zk-prover', () => {
-  const zkProver = new ZKProver('canary');
+    afterAll(async () => {
+        // snarkjs caches a worker pool globally; release it after the real proof test.
+        await (globalThis as any).curve_bn128?.terminate();
+    });
+    const zkProver = new ZKProver('canary');
 
-  it('correctly calculates proves on valid data', async () => {
-    await zkProver.generateProof(inputs[0]);
-  });
+    it('correctly calculates proves on valid data', async () => {
+        await zkProver.generateProof(inputs[0]);
+    });
 });

@@ -121,15 +121,18 @@ export class EventScanner {
             const currentBlock = Number(
                 await this.contract.provider.getBlockNumber(),
             );
-            const totalBlocks = currentBlock - this.startingBlock;
+            const totalBlocks = Math.max(
+                0,
+                currentBlock - this.startingBlock + 1,
+            );
             let scannedBlocks = 0;
 
             for (
                 let i = this.startingBlock;
-                i < currentBlock;
+                i <= currentBlock;
                 i += this.pageSize
             ) {
-                const endBlock = Math.min(i + this.pageSize, currentBlock);
+                const endBlock = Math.min(i + this.pageSize - 1, currentBlock);
                 const progress = Math.floor(
                     (scannedBlocks / totalBlocks) * 100,
                 );
@@ -137,8 +140,8 @@ export class EventScanner {
                     `Scanning block range ${i} - ${endBlock} [${progress}%]`,
                 );
                 await this.scanBlockRangeAndSave(i, endBlock);
-                this.startingBlock = endBlock;
-                scannedBlocks += endBlock - i;
+                this.startingBlock = endBlock + 1;
+                scannedBlocks += endBlock - i + 1;
             }
 
             this.log('Scan completed [100%]');
